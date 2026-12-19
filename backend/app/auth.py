@@ -29,9 +29,15 @@ def _hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+PROXY_HEADERS = ("X-Forwarded-For", "Forwarded", "X-Real-IP", "CF-Connecting-IP", "CF-Ray", "Cf-Warp-Tag-Id",
+                 "True-Client-IP", "X-Forwarded-Host")
+
+
 def is_local_request(request: web.Request) -> bool:
-    """Požadavek přímo z lokální sítě – ne přes reverzní proxy (ta přidává hlavičky)."""
-    if any(h in request.headers for h in ("X-Forwarded-For", "Forwarded", "X-Real-IP")):
+    """Požadavek přímo z lokální sítě – ne přes reverzní proxy ani Cloudflare Tunnel (přidávají hlavičky).
+
+    Tunel (cloudflared) se k backendu připojuje z localhostu, takže samotná adresa nestačí."""
+    if any(h in request.headers for h in PROXY_HEADERS):
         return False
     try:
         ip = ipaddress.ip_address(request.remote or "")
@@ -42,7 +48,7 @@ def is_local_request(request: web.Request) -> bool:
 
 def client_key(request: web.Request) -> str:
     """Klíč pro omezení pokusů – za proxy první adresa z X-Forwarded-For (jen pro počítání, ne pro důvěru)."""
-    fwd = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+    fwd = request.headers.get("CF-Connecting-IP", "").strip() or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
     return fwd or request.remote or "?"
 
 

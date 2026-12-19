@@ -1,10 +1,15 @@
 FROM python:3.12-slim
 
-# Android platform-tools (adb) – jen pro jednorázovou instalaci helperu na TV.
-# Binárka je pro x86_64 (image je linux/amd64).
-ADD https://dl.google.com/android/repository/platform-tools-latest-linux.zip /tmp/pt.zip
-RUN python -c "import zipfile; zipfile.ZipFile('/tmp/pt.zip').extractall('/opt')" \
- && chmod +x /opt/platform-tools/adb && rm /tmp/pt.zip
+# adb – instalace pomocníka na TV a psaní přes ADB.
+# amd64: oficiální Android platform-tools od Googlu (jen x86_64); arm64: balíček adb z Debianu.
+ARG TARGETARCH
+RUN if [ "$TARGETARCH" = "arm64" ]; then \
+      apt-get update -qq && apt-get install -y -qq --no-install-recommends adb && rm -rf /var/lib/apt/lists/*; \
+    else \
+      python -c "import io, urllib.request, zipfile; zipfile.ZipFile(io.BytesIO(urllib.request.urlopen('https://dl.google.com/android/repository/platform-tools-latest-linux.zip').read())).extractall('/opt')" \
+      && chmod +x /opt/platform-tools/adb; \
+    fi \
+ && PATH="/opt/platform-tools:$PATH" adb version
 ENV PATH="/opt/platform-tools:${PATH}"
 
 WORKDIR /srv

@@ -34,7 +34,7 @@ All versions and what changed: [Releases](https://github.com/tlkounev/homemote/r
 ## What you need
 
 - A **Google TV or Android TV** device (TV, set-top box, streaming stick) in your home network.
-- A computer that is **always on** and runs **Docker**: a home server, a mini PC or a NAS with Docker support (Linux, x86-64 / Intel or AMD).
+- A computer that is **always on** and runs **Docker** in the same network as the TV: a home server, a mini PC, a NAS with Docker support or a single-board computer (Linux, x86-64 or ARM64, e.g. Raspberry Pi 4/5, Orange Pi).
 - Optional: an **Android phone** for the app. Any phone, tablet or computer can use the web version.
 
 ## 1. Install Homemote
@@ -111,7 +111,7 @@ In Homemote open **⚙ Settings → Signed-in phones and browsers → Add a phon
 
 <img src="docs/screenshots/add-phone.png" width="520" alt="QR codes for the phone">
 
-Want to use Homemote outside your home? You need your own **reverse proxy** with a valid HTTPS certificate (full certificate chain). Then enter its address in *Settings → Backend addresses*. The proxy has to pass WebSockets (`/api/ws`).
+Want to use Homemote outside your home? You need your own **reverse proxy** with a valid HTTPS certificate (full certificate chain), or a **Cloudflare Tunnel** (works also behind CGNAT, no open ports: point a public hostname to `http://localhost:888`). Then enter its address in *Settings → Backend addresses*. The proxy has to pass WebSockets (`/api/ws`); Cloudflare Tunnel does by default.
 
 ## Updating
 

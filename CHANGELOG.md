@@ -4,6 +4,10 @@ Projekt se od 0.9.0 jmenuje **Homemote for Google TV**, backend **homemote-backe
 
 Verze backendu je v `backend/app/version.py`. Zobrazuje se ve webu dole pod deskou a vrací ji `/api/health`.
 
+## 1.0.11 – 2026-12-19
+- **Docker image i pro arm64** (Raspberry Pi 4/5, Orange Pi, ARM NAS): `ghcr.io/tlkounev/homemote-backend` je teď vícearchitekturní (linux/amd64 + linux/arm64). Na arm64 je adb z Debianu (balíček `adb`), na amd64 dál oficiální platform-tools.
+- Za **Cloudflare Tunnel** se požadavky správně berou jako z internetu, i když cloudflared přistupuje z localhostu (hlavičky `CF-Connecting-IP` / `CF-Ray`). Nastavit heslo jde dál jen z domácí sítě; limit pokusů o přihlášení počítá podle skutečné IP klienta.
+
 ## 1.0.10 – 2026-11-15
 - Kontrola nové verze na GitHubu **každou hodinu** (dřív 6 h, takže se nové vydání mohlo ukázat až po několika hodinách). Po chybě znovu za 15 min.
 - **Klepnutí na zelenou / šedou verzi** v záhlaví zkontroluje GitHub hned (`POST /api/update/check`, nejvýš jednou za minutu).
