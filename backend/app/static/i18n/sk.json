@@ -218,7 +218,10 @@
   "helper.updating": "Aktualizujem pomocníka {from} → {v}…",
   "helper.updateFailed": "Automatická aktualizácia pomocníka na {v} zlyhala: {err}. Ďalší pokus o hodinu, alebo ho nainštalujte znova tlačidlom nižšie.",
   "ver.checked": "overené {when}",
-  "ver.clickCheck": "ťuknutím overíte hneď"
+  "ver.clickCheck": "ťuknutím overíte hneď",
+  "helper.reinstall": "Preinštalovať pomocníka",
+  "adb.paired": "Spárované s týmto Homemote – stačí port na pripojenie",
+  "adb.repair": "Spárovať znova"
  },
  "errors": {
   "missing {0} – put helper.apk into the data folder": "chýba {0} – nahrajte helper.apk do priečinka s dátami",
@@ -255,11 +258,12 @@
   "the name must not be empty": "názov nesmie byť prázdny",
   "the TV hasn't reported its volume yet": "TV zatiaľ nehlási hlasitosť",
   "the TV helper is not available": "pomocník na TV nie je dostupný",
-  "the TV helper belongs to another backend (token mismatch) – clear the helper's data on the TV": "pomocník na TV patrí inému backendu (token nesúhlasí) – vymažte dáta pomocníka na TV",
   "ADB is not available: {0}": "ADB nie je dostupné: {0}",
   "typing over ADB needs a verified ADB connection – test it in the device helper": "písanie cez ADB vyžaduje overené ADB – otestujte pripojenie pri pomocníkovi na zariadení",
   "ADB is not set up – test the connection in the device helper": "ADB nie je nastavené – otestujte pripojenie pri pomocníkovi na zariadení",
   "the Android apps are still being built – try again in a few minutes": "aplikácie pre Android sa ešte zostavujú – skúste to o pár minút",
-  "the device is not responding – it is off or not on the network": "zariadenie neodpovedá – je vypnuté alebo mimo siete"
+  "the device is not responding – it is off or not on the network": "zariadenie neodpovedá – je vypnuté alebo mimo siete",
+  "the helper belongs to another Homemote installation – install it again and this backend takes it over": "pomocník patrí inej inštalácii Homemote – nainštalujte ho znova, prevezme ho tento backend",
+  "pairing failed: {0} (the code and port are valid only while the pairing window is open on the TV)": "párovanie zlyhalo: {0} (kód a port platia len, kým je párovacie okno na TV otvorené)"
  }
 }

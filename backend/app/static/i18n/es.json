@@ -218,7 +218,10 @@
   "helper.updating": "Actualizando el asistente {from} → {v}…",
   "helper.updateFailed": "Falló la actualización automática del asistente a {v}: {err}. Se reintentará en una hora, o reinstálalo con el botón de abajo.",
   "ver.checked": "comprobado {when}",
-  "ver.clickCheck": "toca para comprobar ahora"
+  "ver.clickCheck": "toca para comprobar ahora",
+  "helper.reinstall": "Reinstalar el asistente",
+  "adb.paired": "Emparejado con este Homemote: solo hace falta el puerto de conexión",
+  "adb.repair": "Emparejar de nuevo"
  },
  "errors": {
   "missing {0} – put helper.apk into the data folder": "falta {0}: copia helper.apk en la carpeta de datos",
@@ -255,11 +258,12 @@
   "the name must not be empty": "el nombre no puede estar vacío",
   "the TV hasn't reported its volume yet": "la TV aún no ha indicado su volumen",
   "the TV helper is not available": "el asistente de la TV no está disponible",
-  "the TV helper belongs to another backend (token mismatch) – clear the helper's data on the TV": "el asistente de la TV pertenece a otro backend (el token no coincide): borra los datos del asistente en la TV",
   "ADB is not available: {0}": "ADB no está disponible: {0}",
   "typing over ADB needs a verified ADB connection – test it in the device helper": "escribir por ADB requiere una conexión ADB verificada: pruébala en el asistente del dispositivo",
   "ADB is not set up – test the connection in the device helper": "ADB no está configurado: prueba la conexión en el asistente del dispositivo",
   "the Android apps are still being built – try again in a few minutes": "las apps de Android aún se están compilando: vuelve a intentarlo en unos minutos",
-  "the device is not responding – it is off or not on the network": "el dispositivo no responde: está apagado o fuera de la red"
+  "the device is not responding – it is off or not on the network": "el dispositivo no responde: está apagado o fuera de la red",
+  "the helper belongs to another Homemote installation – install it again and this backend takes it over": "el asistente pertenece a otra instalación de Homemote: instálalo de nuevo y este backend lo tomará",
+  "pairing failed: {0} (the code and port are valid only while the pairing window is open on the TV)": "falló el emparejamiento: {0} (el código y el puerto solo valen mientras la ventana de emparejamiento esté abierta en la TV)"
  }
 }

@@ -218,7 +218,10 @@
   "helper.updating": "正在更新助手 {from} → {v}…",
   "helper.updateFailed": "助手自动更新到 {v} 失败：{err}。将在一小时后重试，或用下方按钮重新安装。",
   "ver.checked": "检查于 {when}",
-  "ver.clickCheck": "点按立即检查"
+  "ver.clickCheck": "点按立即检查",
+  "helper.reinstall": "重新安装助手",
+  "adb.paired": "已与此 Homemote 配对 – 只需连接端口",
+  "adb.repair": "重新配对"
  },
  "errors": {
   "missing {0} – put helper.apk into the data folder": "缺少 {0} – 请将 helper.apk 放入数据文件夹",
@@ -255,11 +258,12 @@
   "the name must not be empty": "名称不能为空",
   "the TV hasn't reported its volume yet": "电视尚未报告音量",
   "the TV helper is not available": "电视助手不可用",
-  "the TV helper belongs to another backend (token mismatch) – clear the helper's data on the TV": "电视助手属于另一个后端（令牌不匹配）– 请在电视上清除助手的数据",
   "ADB is not available: {0}": "ADB 不可用：{0}",
   "typing over ADB needs a verified ADB connection – test it in the device helper": "通过 ADB 输入需要已验证的 ADB 连接 – 请在设备助手中测试",
   "ADB is not set up – test the connection in the device helper": "尚未设置 ADB – 请在设备助手中测试连接",
   "the Android apps are still being built – try again in a few minutes": "Android 应用仍在构建中 – 请几分钟后重试",
-  "the device is not responding – it is off or not on the network": "设备无响应 – 已关闭或不在网络中"
+  "the device is not responding – it is off or not on the network": "设备无响应 – 已关闭或不在网络中",
+  "the helper belongs to another Homemote installation – install it again and this backend takes it over": "助手属于另一个 Homemote 安装 – 重新安装后将由此后端接管",
+  "pairing failed: {0} (the code and port are valid only while the pairing window is open on the TV)": "配对失败：{0}（代码和端口仅在电视上的配对窗口打开时有效）"
  }
 }

@@ -218,7 +218,10 @@
   "helper.updating": "सहायक अपडेट हो रहा है {from} → {v}…",
   "helper.updateFailed": "सहायक का {v} पर स्वचालित अपडेट विफल: {err}। एक घंटे बाद फिर कोशिश होगी, या नीचे दिए बटन से इसे फिर से इंस्टॉल करें।",
   "ver.checked": "जाँचा गया {when}",
-  "ver.clickCheck": "अभी जाँचने के लिए टैप करें"
+  "ver.clickCheck": "अभी जाँचने के लिए टैप करें",
+  "helper.reinstall": "सहायक फिर से इंस्टॉल करें",
+  "adb.paired": "इस Homemote से पेयर है – केवल कनेक्शन पोर्ट चाहिए",
+  "adb.repair": "फिर से पेयर करें"
  },
  "errors": {
   "missing {0} – put helper.apk into the data folder": "{0} नहीं मिला – helper.apk को डेटा फ़ोल्डर में रखें",
@@ -255,11 +258,12 @@
   "the name must not be empty": "नाम खाली नहीं हो सकता",
   "the TV hasn't reported its volume yet": "TV ने अभी तक अपना वॉल्यूम नहीं बताया है",
   "the TV helper is not available": "TV हेल्पर उपलब्ध नहीं है",
-  "the TV helper belongs to another backend (token mismatch) – clear the helper's data on the TV": "TV हेल्पर किसी दूसरे बैकएंड का है (टोकन मेल नहीं खाता) – TV पर हेल्पर का डेटा मिटाएँ",
   "ADB is not available: {0}": "ADB उपलब्ध नहीं है: {0}",
   "typing over ADB needs a verified ADB connection – test it in the device helper": "ADB से टाइप करने के लिए जाँचा हुआ ADB कनेक्शन ज़रूरी है – इसे डिवाइस हेल्पर में जाँचें",
   "ADB is not set up – test the connection in the device helper": "ADB सेट नहीं है – डिवाइस हेल्पर में कनेक्शन जाँचें",
   "the Android apps are still being built – try again in a few minutes": "Android ऐप्स अभी बन रहे हैं – कुछ मिनट बाद फिर कोशिश करें",
-  "the device is not responding – it is off or not on the network": "डिवाइस जवाब नहीं दे रहा – वह बंद है या नेटवर्क पर नहीं है"
+  "the device is not responding – it is off or not on the network": "डिवाइस जवाब नहीं दे रहा – वह बंद है या नेटवर्क पर नहीं है",
+  "the helper belongs to another Homemote installation – install it again and this backend takes it over": "सहायक किसी दूसरे Homemote इंस्टॉलेशन का है – इसे फिर से इंस्टॉल करें, यह बैकएंड इसे ले लेगा",
+  "pairing failed: {0} (the code and port are valid only while the pairing window is open on the TV)": "पेयरिंग विफल: {0} (कोड और पोर्ट केवल तब तक मान्य हैं जब तक TV पर पेयरिंग विंडो खुली है)"
  }
 }

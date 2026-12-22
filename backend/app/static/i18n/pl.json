@@ -218,7 +218,10 @@
   "helper.updating": "Aktualizuję pomocnika {from} → {v}…",
   "helper.updateFailed": "Automatyczna aktualizacja pomocnika do {v} nie powiodła się: {err}. Ponowna próba za godzinę albo zainstaluj go ponownie przyciskiem poniżej.",
   "ver.checked": "sprawdzono {when}",
-  "ver.clickCheck": "dotknij, aby sprawdzić teraz"
+  "ver.clickCheck": "dotknij, aby sprawdzić teraz",
+  "helper.reinstall": "Zainstaluj pomocnika ponownie",
+  "adb.paired": "Sparowano z tym Homemote – wystarczy port połączenia",
+  "adb.repair": "Sparuj ponownie"
  },
  "errors": {
   "missing {0} – put helper.apk into the data folder": "brak {0} – umieść helper.apk w folderze danych",
@@ -255,11 +258,12 @@
   "the name must not be empty": "nazwa nie może być pusta",
   "the TV hasn't reported its volume yet": "telewizor nie zgłosił jeszcze głośności",
   "the TV helper is not available": "pomocnik na telewizorze jest niedostępny",
-  "the TV helper belongs to another backend (token mismatch) – clear the helper's data on the TV": "pomocnik na telewizorze należy do innego backendu (token się nie zgadza) – wyczyść dane pomocnika na telewizorze",
   "ADB is not available: {0}": "ADB jest niedostępne: {0}",
   "typing over ADB needs a verified ADB connection – test it in the device helper": "pisanie przez ADB wymaga sprawdzonego połączenia ADB – przetestuj je w pomocniku na urządzeniu",
   "ADB is not set up – test the connection in the device helper": "ADB nie jest skonfigurowane – przetestuj połączenie w pomocniku na urządzeniu",
   "the Android apps are still being built – try again in a few minutes": "aplikacje na Androida są jeszcze budowane – spróbuj ponownie za kilka minut",
-  "the device is not responding – it is off or not on the network": "urządzenie nie odpowiada – jest wyłączone lub poza siecią"
+  "the device is not responding – it is off or not on the network": "urządzenie nie odpowiada – jest wyłączone lub poza siecią",
+  "the helper belongs to another Homemote installation – install it again and this backend takes it over": "pomocnik należy do innej instalacji Homemote – zainstaluj go ponownie, a ten backend go przejmie",
+  "pairing failed: {0} (the code and port are valid only while the pairing window is open on the TV)": "parowanie nie powiodło się: {0} (kod i port są ważne tylko, gdy okno parowania na TV jest otwarte)"
  }
 }

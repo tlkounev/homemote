@@ -218,7 +218,10 @@
   "helper.updating": "도우미 업데이트 중 {from} → {v}…",
   "helper.updateFailed": "도우미를 {v}(으)로 자동 업데이트하지 못했습니다: {err}. 1시간 후 다시 시도하거나 아래 버튼으로 다시 설치하세요.",
   "ver.checked": "{when}에 확인함",
-  "ver.clickCheck": "탭하여 지금 확인"
+  "ver.clickCheck": "탭하여 지금 확인",
+  "helper.reinstall": "도우미 다시 설치",
+  "adb.paired": "이 Homemote와 페어링됨 – 연결 포트만 있으면 됩니다",
+  "adb.repair": "다시 페어링"
  },
  "errors": {
   "missing {0} – put helper.apk into the data folder": "{0}이(가) 없습니다 – helper.apk를 데이터 폴더에 넣으세요",
@@ -255,11 +258,12 @@
   "the name must not be empty": "이름은 비워 둘 수 없습니다",
   "the TV hasn't reported its volume yet": "TV가 아직 음량을 보고하지 않았습니다",
   "the TV helper is not available": "TV 도우미를 사용할 수 없습니다",
-  "the TV helper belongs to another backend (token mismatch) – clear the helper's data on the TV": "TV 도우미가 다른 백엔드에 속해 있습니다(토큰 불일치) – TV에서 도우미 데이터를 지우세요",
   "ADB is not available: {0}": "ADB를 사용할 수 없습니다: {0}",
   "typing over ADB needs a verified ADB connection – test it in the device helper": "ADB로 입력하려면 확인된 ADB 연결이 필요합니다 – 기기 도우미에서 테스트하세요",
   "ADB is not set up – test the connection in the device helper": "ADB가 설정되지 않았습니다 – 기기 도우미에서 연결을 테스트하세요",
   "the Android apps are still being built – try again in a few minutes": "Android 앱을 아직 빌드하는 중입니다 – 몇 분 후에 다시 시도하세요",
-  "the device is not responding – it is off or not on the network": "기기가 응답하지 않습니다 – 꺼져 있거나 네트워크에 연결되어 있지 않습니다"
+  "the device is not responding – it is off or not on the network": "기기가 응답하지 않습니다 – 꺼져 있거나 네트워크에 연결되어 있지 않습니다",
+  "the helper belongs to another Homemote installation – install it again and this backend takes it over": "도우미가 다른 Homemote 설치에 속해 있습니다 – 다시 설치하면 이 백엔드가 가져옵니다",
+  "pairing failed: {0} (the code and port are valid only while the pairing window is open on the TV)": "페어링 실패: {0} (코드와 포트는 TV의 페어링 창이 열려 있는 동안에만 유효합니다)"
  }
 }

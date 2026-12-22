@@ -385,8 +385,15 @@ async def helper_setup(request: web.Request) -> web.Response:
     rt = request.app[RT]
     if not os.path.isfile(rt.helper_apk) and rt.android and rt.android.state in ("installing-jdk", "building"):
         raise ValueError("aplikace pro Android se ještě sestavují – zkuste to za pár minut")
-    log = await adb.setup_helper(tv.host, rt.helper_apk, **_adb_args(b))
-    ok = await tv.ensure_helper()
+    args = _adb_args(b)
+    log = await adb.setup_helper(tv.host, rt.helper_apk, **args)
+    tv.remember_adb(args, b.get("mode"), helper_installed=True)
+    ok = False
+    for _ in range(8):  # pomocník po instalaci chvíli startuje
+        if await tv.ensure_helper():
+            ok = True
+            break
+        await asyncio.sleep(1.5)
     return web.json_response({"ok": ok, "log": log, "tv": tv.snapshot()})
 
 
@@ -402,12 +409,11 @@ async def adb_test(request: web.Request) -> web.Response:
     tv = _tv(request)
     if not tv.host:
         raise NotConnected("neznámá IP TV")
-    args = _adb_args(await _body(request))
+    b = await _body(request)
+    args = _adb_args(b)
     res = await adb.test(tv.host, **args)
-    if not args["pair_port"]:  # klasické ladění má stálý port -> použít i pro otevírání nastavení
-        tv.rec["adb_port"] = args["connect_port"]
-        request.app[RT].store.save()
-    return web.json_response(res)
+    tv.remember_adb(args, b.get("mode"))
+    return web.json_response({**res, "tv": tv.snapshot()})
 
 
 async def ui_dump(request: web.Request) -> web.Response:

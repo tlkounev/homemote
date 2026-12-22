@@ -4,6 +4,13 @@ Projekt se od 0.9.0 jmenuje **Homemote for Google TV**, backend **homemote-backe
 
 Verze backendu je v `backend/app/version.py`. Zobrazuje se ve webu dole pod deskou a vrací ji `/api/health`.
 
+## 1.0.13 – 2026-12-22
+- **ADB si pamatuje nastavení** u každé TV: režim (ladění přes síť / bezdrátové) a port pro připojení. Okno Pomocník je při dalším otevření předvyplněné. Po úspěšném spárování bezdrátového ladění jsou pole pro párování schovaná („Spárováno s tímto Homemote – stačí port pro připojení“, odkaz *Spárovat znovu*).
+- Neúspěšné párování (`adb pair`) se ohlásí hned s důvodem, místo nic neříkající chyby při připojení.
+- **Instalace pomocníka si ho převezme:** pomocník patří vždy jen jednomu backendu. Když byl na TV z jiné instalace Homemote (např. z NASu), přeinstalace dřív prošla, ale nový backend se k němu nepřipojil. Teď instalace přes ADB smaže data pomocníka (jen jeho token), takže ho převezme backend, který ho instaluje. Po instalaci backend až ~12 s čeká, než pomocník naběhne.
+- Tlačítko v okně Pomocník je **Přeinstalovat pomocníka**, když už na TV je.
+- **Aplikace pro telefon 1.0.3: gesto zpět** nejdřív zavře otevřené okno nebo menu a aplikaci opustí, až když nic otevřené není. Na Androidu 16+ dřív aplikaci rovnou zavřelo (při cílení na API 36 se `onBackPressed` nevolá; nově přes `OnBackInvokedCallback`).
+
 ## 1.0.12 – 2026-12-22
 - **Oprava: ADB nefungovalo na čisté instalaci z Docker image** (hlavně arm64). Na novém, prázdném svazku `/data` neexistovala složka `/data/home`, kam si adb ukládá klíče. Debianí adb na arm64 ji sám nezaloží a vůbec se nespustil („Cannot mkdir '/data/home/.android'“), takže selhal test ADB i instalace pomocníka. Backend teď složku zakládá při startu i před každým voláním adb.
 

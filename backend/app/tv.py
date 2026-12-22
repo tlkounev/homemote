@@ -202,13 +202,17 @@ class TV:
             "paired": self.rec.get("paired", False),
             "adopted": self.rec.get("adopted", False),
             "order": self.rec.get("order"),
+            "adb_settings": {"mode": self.rec.get("adb_mode") or ("classic" if self.rec.get("adb_port") else None),
+                             "connect_port": self.rec.get("adb_connect_port") or self.rec.get("adb_port"),
+                             "paired": bool(self.rec.get("adb_paired"))},
             "online": self.available,
             "is_on": r.is_on if r else None,
             "current_app": r.current_app if r else None,
             "volume": dict(r.volume_info) if r and r.volume_info else None,
             "device_info": dict(r.device_info) if r and r.device_info else None,
             "helper": {"connected": self.helper is not None, **(self.helper_info or {}),
-                       "update": {k: v for k, v in self.helper_update.items() if k != "at"} or None},
+                       "update": {k: v for k, v in self.helper_update.items() if k != "at"} or None,
+                       "installed": bool(self.helper is not None or self.rec.get("helper_installed"))},
             "ime": self.ime,
             "adb": bool(self.rec.get("adb_port")),
             "text_modes": dict(self.rec.get("text_modes") or {}),
@@ -358,6 +362,20 @@ class TV:
         if not self.remote or not self.available:
             raise NotConnected("TV není připojena")
         return self.remote
+
+    def remember_adb(self, args: dict[str, Any], mode: str | None = None, helper_installed: bool = False) -> None:
+        """Po úspěšném ADB si zapamatovat režim a port (formulář je pak předvyplněný) a že je spárováno."""
+        wireless = mode == "wireless" or bool(args.get("pair_port"))
+        self.rec["adb_mode"] = "wireless" if wireless else "classic"
+        self.rec["adb_connect_port"] = args.get("connect_port")
+        if args.get("pair_port") and args.get("pair_code"):
+            self.rec["adb_paired"] = True
+        if not wireless:  # klasické ladění má stálý port -> ADB ověřené (psaní, nastavení, aktualizace pomocníka)
+            self.rec["adb_port"] = args.get("connect_port")
+        if helper_installed:
+            self.rec["helper_installed"] = True
+        self._save()
+        self.publish()
 
     def poke(self) -> None:
         """TV se ohlásila v síti (mDNS) – nečekat na další pokus podle prodlevy."""
@@ -614,7 +632,7 @@ class TV:
         except HELPER_ERRORS as exc:
             msg = str(exc) or exc.__class__.__name__
             if isinstance(exc, HelperError) and exc.status == 403:
-                msg = "helper patří jinému backendu (token nesouhlasí) – reset dat helperu na TV"
+                msg = "pomocník patří jiné instalaci Homemote – nainstalujte ho znovu, převezme ho tento backend"
             self.helper = None
             self.helper_info = {"error": msg}
             self.publish()

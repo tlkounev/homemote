@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -74,6 +75,7 @@ public class MainActivity extends Activity {
         store = new Store(this);
         updater = new Updater(this);
         current = new WeakReference<MainActivity>(this);
+        registerBack();
         if (handleDeepLink(getIntent())) return;
         if (!store.bound()) { openSetup(null); return; }
         buildUi();
@@ -435,7 +437,25 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (web == null || !pageReady) { super.onBackPressed(); return; }
+        handleBack();  // Android do 15 (u API 36 na Androidu 16+ se nevolá – viz registerBack)
+    }
+
+    /**
+     * Gesto / tlačítko zpět: nejdřív zavřít otevřené okno nebo menu ve webu, teprve pak opustit aplikaci.
+     * Aplikace cílí na API 36, takže na Androidu 16+ se onBackPressed nevolá a zpět jde jen přes
+     * OnBackInvokedCallback (bez něj systém aplikaci rovnou zavře).
+     */
+    private void registerBack() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                new android.window.OnBackInvokedCallback() {
+                    @Override public void onBackInvoked() { handleBack(); }
+                });
+    }
+
+    private void handleBack() {
+        if (web == null || !pageReady) { finish(); return; }
         web.evaluateJavascript(
                 "(function(){var d=document.querySelector('dialog[open]');if(d){d.close();return true}"
                         + "var m=document.querySelector('.lang-menu');if(m&&window.closeLangMenus){closeLangMenus();return true}"

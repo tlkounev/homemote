@@ -46,7 +46,10 @@ async def _adb(*args: str, timeout: float = 60) -> str:
 async def _connect(host: str, connect_port: int, pair_port: int | None, pair_code: str | None, log: list[str]) -> str:
     target = f"{host}:{connect_port}"
     if pair_port and pair_code:
-        log.append(await _adb("pair", f"{host}:{pair_port}", pair_code))
+        out = await _adb("pair", f"{host}:{pair_port}", pair_code)
+        log.append(out)
+        if "Successfully paired" not in out:
+            raise AdbError(f"párování selhalo: {out} (kód a port platí jen, dokud je párovací okno na TV otevřené)")
     out = await _adb("connect", target, timeout=20)
     log.append(out)
     if "connected" not in out or "failed" in out or "unable" in out:
@@ -173,6 +176,9 @@ async def setup_helper(
             log.append("pomocník je podepsaný jiným klíčem – odinstaluji ho a nainstaluji znovu")
             log.append(await _adb("-s", target, "uninstall", HELPER_PACKAGE, timeout=60))
             log.append(await _adb("-s", target, "install", "-g", apk_path, timeout=180))
+        # Smazat data pomocníka = zapomenout token jiného backendu (pomocník patří jen jednomu). Kdo ho
+        # instaluje přes ADB, má k TV plný přístup, takže si ho smí převzít. Kromě tokenu nic neuchovává.
+        log.append(await _adb("-s", target, "shell", "pm", "clear", HELPER_PACKAGE, timeout=30))
         log.append(await _adb("-s", target, "shell", "cmd", "notification", "allow_listener", HELPER_LISTENER))
         # Overlay oprávnění = výjimka z omezení spouštění aktivit z pozadí (spouštění aplikací helperem)
         log.append(await _adb("-s", target, "shell", "appops", "set", HELPER_PACKAGE, "SYSTEM_ALERT_WINDOW", "allow"))
