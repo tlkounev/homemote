@@ -42,16 +42,40 @@ All versions and what changed: [Releases](https://github.com/tlkounev/homemote/r
 Create an empty folder (for example `homemote`), put this file in it as **`docker-compose.yml`** ([download](docker-compose.yml)):
 
 ```yaml
+# Homemote – docker compose up -d
+# Updates are automatic: when a new release appears on GitHub, Homemote asks the updater
+# (Watchtower) to pull the new image and recreate the container. Nothing to do by hand.
 services:
   homemote-backend:
     image: ghcr.io/tlkounev/homemote-backend:latest
     container_name: homemote-backend
     restart: unless-stopped
-    network_mode: host        # needed so Homemote can find your TVs
+    network_mode: host        # TV discovery (mDNS) needs the container directly in the home LAN
     volumes:
-      - ./data:/data          # your settings are stored here
+      - ./data:/data          # state, pairing certificate, sign-ins
     environment:
-      PORT: "888"             # web address port
+      PORT: "888"             # web UI + API port
+      HM_UPDATER_URL: http://127.0.0.1:8070
+      HM_UPDATER_TOKEN: homemote-updater   # must match WATCHTOWER_HTTP_API_TOKEN below
+    labels:
+      - com.centurylinklabs.watchtower.enable=true   # the updater touches only this container
+
+  updater:
+    image: nickfedor/watchtower:latest
+    container_name: homemote-updater
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "127.0.0.1:8070:8080"           # reachable only from this computer
+    environment:
+      WATCHTOWER_LABEL_ENABLE: "true"   # ignore containers without the label above
+      WATCHTOWER_CLEANUP: "true"        # remove the old image after an update
+      WATCHTOWER_HTTP_API_ENDPOINTS: update
+      WATCHTOWER_HTTP_API_TOKEN: homemote-updater
+      WATCHTOWER_HTTP_API_PERIODIC_POLLS: "true"   # also a daily check, in case Homemote isn't running
+      WATCHTOWER_SCHEDULE: "0 17 4 * * *"          # daily at 04:17 (6 fields, seconds first)
+      TZ: Europe/Prague
 ```
 
 Then, in that folder, run:
@@ -60,10 +84,12 @@ Then, in that folder, run:
 docker compose up -d
 ```
 
+That's all, including updates: the second container (`updater`, [Watchtower](https://github.com/nicholas-fedor/watchtower)) installs new versions of Homemote by itself, see [Updating](#updating).
+
 If your NAS has a Docker app with a "create application / stack" screen, you can paste the same text there. Change `./data` to a folder on your NAS, for example `/share/homemote/data`.
 
 <details>
-<summary>Without Compose (one command)</summary>
+<summary>Without Compose (one command, no automatic updates)</summary>
 
 ```sh
 docker run -d --name homemote-backend --restart unless-stopped \
@@ -115,43 +141,20 @@ Want to use Homemote outside your home? You need your own **reverse proxy** with
 
 ## Updating
 
-The version is shown next to the title: **green** = up to date, **red** = a new version is available (click it to see what's new). To update:
+**Automatic.** Every hour Homemote checks GitHub for a new release. When there is one, it asks the `updater` container to download the new image and restart Homemote with it (takes a few seconds; your settings, TVs and signed-in phones stay). As a safety net the updater also checks once a day at 04:17.
 
-```sh
-docker compose pull && docker compose up -d
-```
+- The **phone app** updates itself from GitHub too: it downloads a new version in the background and installs it when you leave the app, so next time the new one opens. The first time, Android asks you to allow Homemote to install apps.
+- The **helper on the TV** is updated by Homemote over the debugging connection from step 5.
+- The version next to the title shows the state: **green** = up to date, **red** = a newer release exists (click it to see what's new).
 
-Your settings, TVs and signed-in phones stay. Homemote checks GitHub for a new version every hour, or right away when you click the version (anonymously, turn it off with `HM_UPDATE_CHECK=0`).
-
-The **phone app** and the **helper on the TV** then update from your Homemote: the app shows an *Update / Later* bar at the top (the first time Android asks you to allow Homemote to install apps), and the helper is updated automatically once the debugging connection from step 5 has been set up.
+Why a separate container: updating needs full access to Docker. Homemote itself, which can be reachable from the internet, doesn't get it; only the updater has it, and its API listens on `127.0.0.1` only and needs the token from `docker-compose.yml`. The updater changes only containers with the `com.centurylinklabs.watchtower.enable=true` label.
 
 <details>
-<summary>Automatic updates with Watchtower</summary>
+<summary>Turn automatic updates off / update by hand</summary>
 
-Homemote doesn't update itself (it would need full access to Docker, which isn't a good idea for something reachable from the internet). For hands-off updates, run [Watchtower](https://github.com/nicholas-fedor/watchtower) (the maintained fork; the original `containrrr/watchtower` was archived in December 2025) next to it, limited to Homemote with a label:
-
-```yaml
-services:
-  homemote-backend:
-    image: ghcr.io/tlkounev/homemote-backend:latest
-    # … rest as above
-    labels:
-      - com.centurylinklabs.watchtower.enable=true   # only this container is updated
-
-  watchtower:
-    image: nickfedor/watchtower:latest
-    container_name: watchtower
-    restart: unless-stopped
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    environment:
-      WATCHTOWER_LABEL_ENABLE: "true"     # ignore containers without the label above
-      WATCHTOWER_SCHEDULE: "0 17 4 * * *" # daily at 04:17 (6 fields, seconds first)
-      WATCHTOWER_CLEANUP: "true"          # remove the old image after an update
-      TZ: Europe/Prague                   # time zone for the schedule
-```
-
-Watchtower itself has full access to Docker. If your Docker host manages containers through its own app (some NAS systems), check how it copes with containers recreated outside of it.
+- Only notify: set `HM_AUTO_UPDATE: "0"` for `homemote-backend`, or remove the `updater` service.
+- By hand: `docker compose pull && docker compose up -d`
+- If Homemote has its own IP (macvlan, see below), it can't reach the updater on `127.0.0.1`; the daily check at 04:17 still updates it.
 </details>
 
 ## Problems?

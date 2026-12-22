@@ -221,7 +221,9 @@
   "ver.clickCheck": "торкніться, щоб перевірити зараз",
   "helper.reinstall": "Перевстановити помічника",
   "adb.paired": "Спарено з цим Homemote – потрібен лише порт підключення",
-  "adb.repair": "Спарувати знову"
+  "adb.repair": "Спарувати знову",
+  "ver.updating": "Оновлюю до {v} – Homemote за мить перезапуститься сам",
+  "ver.autoFailed": "не вдалося автоматично оновити: {err}"
  },
  "errors": {
   "missing {0} – put helper.apk into the data folder": "бракує {0} – покладіть helper.apk у папку з даними",

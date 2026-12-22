@@ -221,7 +221,9 @@
   "ver.clickCheck": "toca para comprobar ahora",
   "helper.reinstall": "Reinstalar el asistente",
   "adb.paired": "Emparejado con este Homemote: solo hace falta el puerto de conexión",
-  "adb.repair": "Emparejar de nuevo"
+  "adb.repair": "Emparejar de nuevo",
+  "ver.updating": "Actualizando a {v}: Homemote se reiniciará solo en un momento",
+  "ver.autoFailed": "falló la actualización automática: {err}"
  },
  "errors": {
   "missing {0} – put helper.apk into the data folder": "falta {0}: copia helper.apk en la carpeta de datos",

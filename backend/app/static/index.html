@@ -796,6 +796,7 @@ const I18N = {
     "ver.current": "Aktuální verze", "ver.update": "Je dostupná nová verze {v} – klepnutím zobrazíte novinky a postup aktualizace",
     "ver.unknown": "Novou verzi se zatím nepodařilo ověřit", "ver.off": "Kontrola nové verze je vypnutá",
     "ver.checked": "ověřeno {when}", "ver.clickCheck": "klepnutím ověříte hned",
+    "ver.updating": "Aktualizuji na {v} – za chvíli se Homemote sám restartuje", "ver.autoFailed": "automatická aktualizace selhala: {err}",
     "add.found": "Nalezená zařízení",
     "add.none": "V síti zatím není žádné nové zařízení. Zařízení musí být zapnuté a ve stejné síti.",
     "add.byIp": "Zadat IP adresu",
@@ -884,6 +885,7 @@ const I18N = {
     "ver.current": "Up to date", "ver.update": "New version {v} is available – tap to see what's new and how to update",
     "ver.unknown": "Couldn't check for a new version yet", "ver.off": "Checking for new versions is turned off",
     "ver.checked": "checked {when}", "ver.clickCheck": "tap to check now",
+    "ver.updating": "Updating to {v} – Homemote will restart by itself in a moment", "ver.autoFailed": "automatic update failed: {err}",
     "add.found": "Found devices",
     "add.none": "No new device on the network yet. It has to be on and in the same network.",
     "add.byIp": "Enter an IP address",
@@ -1680,7 +1682,8 @@ function renderVersion() {
   el.textContent = "v" + v;
   if (u?.update) {
     el.classList.add("new"); el.href = u.url || "https://github.com/tlkounev/homemote/releases";
-    el.title = t("ver.update", { v: u.latest });
+    el.title = u.updating ? t("ver.updating", { v: u.updating })
+      : t("ver.update", { v: u.latest }) + (u.update_error ? " · " + t("ver.autoFailed", { err: u.update_error }) : "");
   } else {
     el.removeAttribute("href");
     if (u?.latest) { el.classList.add("ok"); el.title = t("ver.current"); }

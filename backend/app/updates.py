@@ -2,6 +2,11 @@
 
 Do GitHubu jde jen anonymní dotaz na veřejné API (bez údajů o instalaci).
 Vypnutí: HM_UPDATE_CHECK=0. Jiný repozitář (fork): HM_UPDATE_REPO=vlastník/název.
+
+Automatická aktualizace: s HM_UPDATER_URL (HTTP API Watchtoweru vedle backendu, viz docker-compose.yml)
+backend při nové verzi sám požádá Watchtower o výměnu kontejneru za nový image. Backend nemá přístup
+k Dockeru – ten má jen Watchtower, jehož API je dostupné jen z localhostu a chráněné tokenem.
+Vypnutí jen automatiky (upozornění zůstane): HM_AUTO_UPDATE=0.
 """
 from __future__ import annotations
 
@@ -37,6 +42,13 @@ class UpdateChecker:
         self.checked: float | None = None
         self.error: str | None = None
         self._task: asyncio.Task | None = None
+        self.updater_url = os.environ.get("HM_UPDATER_URL", "").rstrip("/")
+        self.updater_token = os.environ.get("HM_UPDATER_TOKEN", "")
+        self.container = os.environ.get("HM_CONTAINER", "homemote-backend")
+        self.auto = bool(self.updater_url) and os.environ.get("HM_AUTO_UPDATE", "1").lower() not in ("0", "false", "no")
+        self.updating: str | None = None   # verze, na kterou se právě aktualizuje
+        self.update_error: str | None = None
+        self._update_asked: float = 0.0
 
     def status(self) -> dict[str, Any]:
         cur, new = parse(VERSION), parse(self.latest)
@@ -48,6 +60,10 @@ class UpdateChecker:
             "checked": self.checked,
             "enabled": self.enabled,
             "error": self.error,
+            "repo": self.repo,
+            "auto": self.auto,
+            "updating": self.updating,
+            "update_error": self.update_error,
         }
 
     def start(self) -> None:
@@ -90,6 +106,8 @@ class UpdateChecker:
             LOG.info("Kontrola nové verze selhala: %s", self.error)
             ok = False
         self.checked = time.time()
+        if ok and self.auto and self.status()["update"]:
+            await self._request_update()
         if (self.latest, self.error) != before:
             st = self.status()
             if st["update"]:
@@ -100,3 +118,27 @@ class UpdateChecker:
                 except Exception:  # noqa: BLE001
                     pass
         return ok
+
+    async def _request_update(self) -> None:
+        """Požádá Watchtower o aktualizaci Homemote (nejvýš jednou za 30 min, kdyby se výměna nepovedla)."""
+        if time.time() - self._update_asked < 1800:
+            return
+        self._update_asked = time.time()
+        url = f"{self.updater_url}/v1/update?container={self.container}&async=true"
+        try:
+            timeout = aiohttp.ClientTimeout(total=20)
+            headers = {"Authorization": f"Bearer {self.updater_token}"}
+            async with aiohttp.ClientSession(timeout=timeout) as s:
+                async with s.post(url, headers=headers) as r:
+                    if r.status not in (200, 202):
+                        raise RuntimeError(f"Watchtower HTTP {r.status}: {(await r.text())[:200]}")
+            self.updating, self.update_error = self.latest, None
+            LOG.info("Automatická aktualizace: Watchtower vymění backend za verzi %s", self.latest)
+        except Exception as exc:  # noqa: BLE001
+            self.updating, self.update_error = None, str(exc) or exc.__class__.__name__
+            LOG.warning("Automatická aktualizace selhala: %s", self.update_error)
+        if self.publish:
+            try:
+                self.publish({"type": "update", "update": self.status()})
+            except Exception:  # noqa: BLE001
+                pass

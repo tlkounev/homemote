@@ -222,6 +222,8 @@ async def health(request: web.Request) -> web.Response:
     phone = rt.android.status()["apps"].get("phone") if rt.android else None
     if phone and phone.get("ready"):
         out["phone_app"] = {"version": phone["version"], "code": phone.get("code"), "url": "/download/homemote.apk"}
+    if rt.updates:
+        out["update_repo"] = rt.updates.repo  # odkud si aplikace v telefonu stahuje aktualizace (GitHub Releases)
     return web.json_response(out)
 
 

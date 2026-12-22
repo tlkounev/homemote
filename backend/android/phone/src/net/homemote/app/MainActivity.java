@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
     private TextView updateText;
     private Button updateNow, updateLater;
     private Updater.Offer offer;
-    private boolean updating, waitingForPermission;
+    private boolean updating, waitingForPermission, resumed;
 
     private final Runnable reconnect = new Runnable() {
         @Override public void run() { connect(false); }
@@ -94,10 +94,39 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) connect(false);  // mezitím se mohla změnit síť (Wi‑Fi doma / mobilní data)
+        resumed = true;
         if (waitingForPermission && offer != null) {
             waitingForPermission = false;
             if (Updater.canInstall(this)) startUpdate();
         }
+        // Tichá instalace na pozadí chtěla potvrzení – nabídnout ji teď lištou
+        if (updater.takeConfirmNeeded() && offer != null) showUpdateBar(offer);
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        super.onPause();
+    }
+
+    /** Opuštění aplikace: stažená nová verze se nainstaluje teď (příště se otevře nová). */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        final Updater.Offer o = offer;
+        if (o == null || updating || !updater.downloaded(o) || !Updater.canInstall(this)) return;
+        updating = true;
+        bg.execute(new Runnable() {
+            @Override public void run() {
+                try { updater.install(); }
+                catch (Exception e) { ui.post(new Runnable() { @Override public void run() { updating = false; } }); }
+            }
+        });
+    }
+
+    static boolean isResumed() {
+        MainActivity a = current.get();
+        return a != null && a.resumed;
     }
 
     @Override
@@ -339,25 +368,40 @@ public class MainActivity extends Activity {
         return b;
     }
 
-    /** Po načtení webu: má backend novější verzi aplikace? (nejvýš jednou za hodinu) */
+    /**
+     * Po načtení webu (nejvýš jednou za hodinu): je na GitHubu novější verze aplikace?
+     * Když smí instalovat, stáhne ji potichu na pozadí a nainstaluje po opuštění aplikace (onStop).
+     * Lištu ukáže jen tehdy, když je potřeba něco od uživatele (povolení instalace).
+     */
     private void checkUpdate(final String b) {
         if (updating || !updater.dueForCheck()) return;
         bg.execute(new Runnable() {
             @Override public void run() {
                 final Updater.Offer o = updater.check(b);
+                if (o == null) return;
+                ui.post(new Runnable() { @Override public void run() { offer = o; } });
+                if (Updater.canInstall(MainActivity.this)) {
+                    try { if (!updater.downloaded(o)) updater.download(o, null); }
+                    catch (Exception ignored) { }  // zkusí se při další kontrole
+                    return;
+                }
                 ui.post(new Runnable() {
                     @Override public void run() {
-                        if (o == null || isFinishing() || updating) return;
-                        offer = o;
-                        updateText.setText(Texts.get(4).replace("{v}", o.version));
-                        updateNow.setEnabled(true);
-                        updateNow.setVisibility(View.VISIBLE);
-                        updateLater.setVisibility(View.VISIBLE);
-                        updateBar.setVisibility(View.VISIBLE);
+                        if (isFinishing() || updating || updater.snoozed(o)) return;
+                        showUpdateBar(o);
                     }
                 });
             }
         });
+    }
+
+    private void showUpdateBar(Updater.Offer o) {
+        offer = o;
+        updateText.setText(Texts.get(4).replace("{v}", o.version));
+        updateNow.setEnabled(true);
+        updateNow.setVisibility(View.VISIBLE);
+        updateLater.setVisibility(View.VISIBLE);
+        updateBar.setVisibility(View.VISIBLE);
     }
 
     private void startUpdate() {
@@ -376,7 +420,7 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    Updater.downloadAndInstall(MainActivity.this, o, new Updater.Progress() {
+                    updater.downloadAndInstall(o, new Updater.Progress() {
                         @Override public void update(final int pct) {
                             ui.post(new Runnable() {
                                 @Override public void run() {

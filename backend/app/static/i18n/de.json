@@ -221,7 +221,9 @@
   "ver.clickCheck": "tippen, um jetzt zu prüfen",
   "helper.reinstall": "Helfer neu installieren",
   "adb.paired": "Mit diesem Homemote gekoppelt – nur der Verbindungsport wird benötigt",
-  "adb.repair": "Erneut koppeln"
+  "adb.repair": "Erneut koppeln",
+  "ver.updating": "Aktualisiere auf {v} – Homemote startet gleich von selbst neu",
+  "ver.autoFailed": "automatisches Update fehlgeschlagen: {err}"
  },
  "errors": {
   "missing {0} – put helper.apk into the data folder": "{0} fehlt – lege helper.apk in den Datenordner",

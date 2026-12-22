@@ -4,6 +4,13 @@ Projekt se od 0.9.0 jmenuje **Homemote for Google TV**, backend **homemote-backe
 
 Verze backendu je v `backend/app/version.py`. Zobrazuje se ve webu dole pod deskou a vrací ji `/api/health`.
 
+## 1.0.14 – 2026-12-22
+- **Automatické aktualizace z GitHubu, bez ručního stahování a restartu.**
+  - **Backend:** `docker-compose.yml` obsahuje druhý kontejner `updater` (Watchtower). Když backend při hodinové kontrole najde nový Release, požádá updater (`POST /v1/update?container=homemote-backend&async=true`) a ten stáhne nový image a kontejner vymění. Data zůstávají. Pojistka: updater navíc kontroluje denně ve 4:17. Backend sám přístup k Dockeru nemá; API updateru je jen na `127.0.0.1:8070` s tokenem. Proměnné `HM_UPDATER_URL`, `HM_UPDATER_TOKEN`, `HM_CONTAINER`, vypnutí automatiky `HM_AUTO_UPDATE=0`.
+  - **Aplikace v telefonu 1.0.4** se aktualizuje přímo z GitHub Releases (`versions.json` + `homemote.apk`; repozitář hlásí backend v `/api/health` jako `update_repo`, záloha je APK z backendu). Novou verzi stáhne na pozadí a nainstaluje, až aplikaci opustíte; díky `UPDATE_PACKAGES_WITHOUT_USER_ACTION` bez potvrzování. Když Android potvrzení přesto chce, ukáže se při příštím otevření lišta *Aktualizovat / Později*.
+  - Release nově obsahuje `versions.json` (verze backendu, pomocníka a aplikace včetně kódů).
+- Verze v záhlaví ukazuje i probíhající automatickou aktualizaci a případnou chybu.
+
 ## 1.0.13 – 2026-12-22
 - **ADB si pamatuje nastavení** u každé TV: režim (ladění přes síť / bezdrátové) a port pro připojení. Okno Pomocník je při dalším otevření předvyplněné. Po úspěšném spárování bezdrátového ladění jsou pole pro párování schovaná („Spárováno s tímto Homemote – stačí port pro připojení“, odkaz *Spárovat znovu*).
 - Neúspěšné párování (`adb pair`) se ohlásí hned s důvodem, místo nic neříkající chyby při připojení.

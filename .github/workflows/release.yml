@@ -62,8 +62,13 @@ jobs:
           python3 - <<'EOF'
           import json, pathlib
           android = pathlib.Path("backend/android")
-          versions = {n: json.loads((android / n / "app.json").read_text())["version_name"] for n in ("helper", "phone")}
+          apps = {n: json.loads((android / n / "app.json").read_text()) for n in ("helper", "phone")}
+          versions = {n: a["version_name"] for n, a in apps.items()}
           pathlib.Path("backend/apk-dist/apk-versions.json").write_text(json.dumps(versions, indent=1))
+          # versions.json v Release: podle něj se aplikace v telefonu aktualizuje přímo z GitHubu
+          backend = __import__("re").search(r'VERSION = "(.+)"', pathlib.Path("backend/app/version.py").read_text()).group(1)
+          release = {"backend": backend, **{n: {"version": a["version_name"], "code": a["version_code"], "apk": a["apk"]} for n, a in apps.items()}}
+          pathlib.Path("versions.json").write_text(json.dumps(release, indent=1))
           print(versions)
           EOF
           rm -rf "$RUNNER_TEMP/keys"
@@ -110,4 +115,5 @@ jobs:
           gh release create "$TAG" --target "$GITHUB_SHA" --title "Homemote $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             "backend/apk-dist/helper.apk#Homemote helper (TV)" \
-            "backend/apk-dist/homemote.apk#Homemote (phone app)"
+            "backend/apk-dist/homemote.apk#Homemote (phone app)" \
+            "versions.json#Versions (for automatic updates)"

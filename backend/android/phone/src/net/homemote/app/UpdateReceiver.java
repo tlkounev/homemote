@@ -16,6 +16,12 @@ public class UpdateReceiver extends BroadcastReceiver {
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (!MainActivity.isResumed()) {
+                // Tichá instalace po opuštění aplikace neprošla bez potvrzení – zeptat se při příštím otevření
+                new Updater(ctx).markConfirmNeeded();
+                MainActivity.updateFinished();
+                return;
+            }
             if (confirm != null) {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { ctx.startActivity(confirm); } catch (Exception e) { toast(ctx, e.toString()); }

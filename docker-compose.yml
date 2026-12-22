@@ -1,5 +1,6 @@
 # Homemote – docker compose up -d
-# Update: docker compose pull && docker compose up -d
+# Updates are automatic: when a new release appears on GitHub, Homemote asks the updater
+# (Watchtower) to pull the new image and recreate the container. Nothing to do by hand.
 services:
   homemote-backend:
     image: ghcr.io/tlkounev/homemote-backend:latest
@@ -10,3 +11,24 @@ services:
       - ./data:/data          # state, pairing certificate, sign-ins
     environment:
       PORT: "888"             # web UI + API port
+      HM_UPDATER_URL: http://127.0.0.1:8070
+      HM_UPDATER_TOKEN: homemote-updater   # must match WATCHTOWER_HTTP_API_TOKEN below
+    labels:
+      - com.centurylinklabs.watchtower.enable=true   # the updater touches only this container
+
+  updater:
+    image: nickfedor/watchtower:latest
+    container_name: homemote-updater
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "127.0.0.1:8070:8080"           # reachable only from this computer
+    environment:
+      WATCHTOWER_LABEL_ENABLE: "true"   # ignore containers without the label above
+      WATCHTOWER_CLEANUP: "true"        # remove the old image after an update
+      WATCHTOWER_HTTP_API_ENDPOINTS: update
+      WATCHTOWER_HTTP_API_TOKEN: homemote-updater
+      WATCHTOWER_HTTP_API_PERIODIC_POLLS: "true"   # also a daily check, in case Homemote isn't running
+      WATCHTOWER_SCHEDULE: "0 17 4 * * *"          # daily at 04:17 (6 fields, seconds first)
+      TZ: Europe/Prague
