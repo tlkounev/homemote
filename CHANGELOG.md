@@ -4,6 +4,9 @@ Projekt se od 0.9.0 jmenuje **Homemote for Google TV**, backend **homemote-backe
 
 Verze backendu je v `backend/app/version.py`. Zobrazuje se ve webu dole pod deskou a vrací ji `/api/health`.
 
+## 1.0.12 – 2026-12-22
+- **Oprava: ADB nefungovalo na čisté instalaci z Docker image** (hlavně arm64). Na novém, prázdném svazku `/data` neexistovala složka `/data/home`, kam si adb ukládá klíče. Debianí adb na arm64 ji sám nezaloží a vůbec se nespustil („Cannot mkdir '/data/home/.android'“), takže selhal test ADB i instalace pomocníka. Backend teď složku zakládá při startu i před každým voláním adb.
+
 ## 1.0.11 – 2026-12-19
 - **Docker image i pro arm64** (Raspberry Pi 4/5, Orange Pi, ARM NAS): `ghcr.io/tlkounev/homemote-backend` je teď vícearchitekturní (linux/amd64 + linux/arm64). Na arm64 je adb z Debianu (balíček `adb`), na amd64 dál oficiální platform-tools.
 - Za **Cloudflare Tunnel** se požadavky správně berou jako z internetu, i když cloudflared přistupuje z localhostu (hlavičky `CF-Connecting-IP` / `CF-Ray`). Nastavit heslo jde dál jen z domácí sítě; limit pokusů o přihlášení počítá podle skutečné IP klienta.

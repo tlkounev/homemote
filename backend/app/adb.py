@@ -19,7 +19,15 @@ class AdbError(Exception):
     pass
 
 
+def _ensure_home() -> None:
+    """adb potřebuje existující ~/.android (klíče); kdyby ji něco smazalo za běhu."""
+    home = os.environ.get("HOME")
+    if home:
+        os.makedirs(os.path.join(home, ".android"), exist_ok=True)
+
+
 async def _adb(*args: str, timeout: float = 60) -> str:
+    _ensure_home()
     proc = await asyncio.create_subprocess_exec(
         "adb", *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT
     )

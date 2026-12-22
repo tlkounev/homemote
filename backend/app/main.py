@@ -30,6 +30,9 @@ async def run() -> None:
     data_dir = os.environ.get("DATA_DIR", "/data")
     port = int(os.environ.get("PORT", "888"))
     os.makedirs(data_dir, exist_ok=True)
+    # HOME=/data/home v image: adb si sem ukládá klíče (~/.android). Na prázdném svazku /data složka
+    # neexistuje a adb z Debianu (arm64) ji sám nezaloží – bez ní se vůbec nespustí.
+    os.makedirs(os.path.join(os.environ.get("HOME") or os.path.join(data_dir, "home"), ".android"), exist_ok=True)
 
     store = Store(os.path.join(data_dir, "state.json"))
     auth = Auth(os.path.join(data_dir, "auth.json"))
